@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# runtime data — generated on first run, not part of the source
+data/
+outputs/
+!data/.gitkeep
+!outputs/.gitkeep

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thai AI Image Generator — mng.cs19AI</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&family=Syne:wght@700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ===== Sidebar: history ===== -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">mng.cs19<span class="brand-ai">AI</span></span>
+      <span class="brand-sub">// image lab</span>
+    </div>
+
+    <div class="sidebar-actions">
+      <button id="btn-dashboard" class="btn-ghost">// dashboard</button>
+      <button id="btn-settings" class="btn-ghost">// settings</button>
+    </div>
+
+    <div class="history-search">
+      <input id="history-filter" type="text" placeholder="ค้นหาประวัติ...">
+    </div>
+
+    <div id="history-list" class="history-list">
+      <p class="muted small">ยังไม่มีประวัติการสร้างภาพ</p>
+    </div>
+  </aside>
+
+  <!-- ===== Main panel ===== -->
+  <main class="main">
+    <header class="topbar">
+      <div class="model-picker">
+        <input id="model-search" list="model-options" placeholder="เลือกหรือพิมพ์ชื่อโมเดล..." autocomplete="off">
+        <datalist id="model-options"></datalist>
+        <button id="btn-refresh-models" class="btn-icon" title="ดึงรายการโมเดลใหม่">⟳</button>
+        <button id="btn-add-model" class="btn-icon" title="เพิ่มโมเดลเอง">+</button>
+      </div>
+      <div id="key-status" class="key-status">
+        <span class="dot"></span><span id="key-status-text">กำลังตรวจสอบ API key...</span>
+      </div>
+    </header>
+
+    <section class="workspace">
+      <div class="prompt-panel">
+        <textarea id="prompt" placeholder="พิมพ์ prompt ของคุณที่นี่... เช่น 'มังกรไทยลายทองบินเหนือวัดพระแก้วยามพระอาทิตย์ตก'"></textarea>
+
+        <div id="param-form" class="param-form">
+          <!-- dynamic param controls injected here -->
+        </div>
+
+        <button id="btn-generate" class="btn-primary">// สร้างภาพ</button>
+        <p id="generate-status" class="muted small"></p>
+      </div>
+
+      <div class="preview-panel">
+        <div id="preview-grid" class="preview-grid">
+          <p class="muted">ภาพที่สร้างจะแสดงตรงนี้</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ===== Settings modal ===== -->
+<div id="modal-settings" class="modal hidden">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>// การตั้งค่า</span>
+      <button class="btn-icon modal-close" data-close="modal-settings">✕</button>
+    </div>
+    <div class="modal-body">
+      <label class="field-label">OpenRouter API key</label>
+      <div class="row">
+        <input id="input-api-key" type="password" placeholder="sk-or-v1-...">
+        <button id="btn-save-key" class="btn-secondary">บันทึก</button>
+      </div>
+      <p id="key-test-result" class="muted small"></p>
+      <button id="btn-test-key" class="btn-ghost">// ทดสอบ key และดูเครดิตคงเหลือ</button>
+
+      <hr class="divider">
+
+      <label class="field-label">เพิ่มโมเดลเอง</label>
+      <div class="row">
+        <input id="input-custom-model-id" type="text" placeholder="เช่น some-provider/some-model">
+        <button id="btn-add-custom-model" class="btn-secondary">เพิ่ม</button>
+      </div>
+
+      <hr class="divider">
+
+      <label class="field-label">การเข้าถึงผ่านมือถือ/แท็บเล็ตในวง WiFi เดียวกัน</label>
+      <label class="switch-row">
+        <input id="toggle-lan" type="checkbox">
+        <span>เปิดให้เข้าถึงจากอุปกรณ์อื่นในวง WiFi เดียวกัน (ต้อง restart โปรแกรม)</span>
+      </label>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Dashboard modal ===== -->
+<div id="modal-dashboard" class="modal hidden">
+  <div class="modal-card modal-wide">
+    <div class="modal-head">
+      <span>// แดชบอร์ดค่าใช้จ่าย</span>
+      <button class="btn-icon modal-close" data-close="modal-dashboard">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="dash-filters row">
+        <input id="dash-from" type="date">
+        <input id="dash-to" type="date">
+        <select id="dash-model-filter"><option value="">ทุกโมเดล</option></select>
+        <button id="btn-dash-refresh" class="btn-secondary">กรอง</button>
+        <button id="btn-dash-export" class="btn-ghost">// export CSV</button>
+      </div>
+      <div class="dash-summary">
+        <div class="stat-card">
+          <span class="stat-label">ค่าใช้จ่ายรวม</span>
+          <span id="dash-total-cost" class="stat-value">$0.00</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">จำนวนภาพ</span>
+          <span id="dash-total-images" class="stat-value">0</span>
+        </div>
+      </div>
+      <div id="dash-by-model" class="dash-by-model"></div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
